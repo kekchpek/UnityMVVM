@@ -82,7 +82,7 @@ namespace CCG.Tests.Editor
         private static (ITimeManager Manager, Mutable<long> Timestamp) CreateTimeManager()
         {
             var timeManager = Substitute.For<ITimeManager>();
-            var timestamp = new DragonDataEnvironment().GetValue<long>(nameof(ITimeManager.CurrentTimestamp));
+            var timestamp = new DragonDataEnvironment().GetValue<long>("UnityMVVM." + nameof(ITimeManager.CurrentTimestamp));
             timeManager.CurrentTimestamp.Returns((Bindable<long>)timestamp);
             return (timeManager, timestamp);
         }

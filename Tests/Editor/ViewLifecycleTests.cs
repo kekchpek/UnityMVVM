@@ -270,8 +270,8 @@ namespace UnityMVVM.Tests
         public BindingTestViewModel(int count)
         {
             var data = new DragonDataEnvironment();
-            Count = data.GetValue(nameof(Count), count);
-            Text = data.GetValue<string?>(nameof(Text));
+            Count = data.GetValue("UnityMVVM." + nameof(Count), count);
+            Text = data.GetValue<string?>("UnityMVVM." + nameof(Text));
         }
     }
 

@@ -7,7 +7,7 @@ namespace CCG.MVVM.SubviewsColorChanger.Color
     {
 
         private readonly Mutable<UnityEngine.Color> _color =
-            new DragonDataEnvironment().GetValue<UnityEngine.Color>(nameof(Color));
+            new DragonDataEnvironment().GetValue<UnityEngine.Color>("UnityMVVM." + nameof(Color));
 
         public Bindable<UnityEngine.Color> Color => _color;
         

@@ -17,7 +17,7 @@ namespace SurvivedWarrior.MVVM.Models.Time
         private Mutable<long>? _currentTimestamp;
 
         private Mutable<long> Timestamp =>
-            _currentTimestamp ??= new DragonDataEnvironment().GetValue<long>(nameof(CurrentTimestamp));
+            _currentTimestamp ??= new DragonDataEnvironment().GetValue<long>("UnityMVVM." + nameof(CurrentTimestamp));
 
         private readonly Dictionary<string, ITimeline> _timelines = new();
         private readonly HashSet<string> _pausedTimelines = new();

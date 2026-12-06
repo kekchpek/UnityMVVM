@@ -27,10 +27,10 @@ namespace CCG.MVVM.MainMenu
             IMainMenuPayloadUi payload)
         {
             var data = new DragonDataEnvironment();
-            _isInteractable = data.GetValue(nameof(IsInteractable), true);
-            _playButtonShown = data.GetValue(nameof(PlayButtonShown), true);
-            _backButtonShown = data.GetValue<bool>(nameof(BackButtonShown));
-            _statesButtonsShown = data.GetValue(nameof(StatesButtonsShown), true);
+            _isInteractable = data.GetValue("UnityMVVM." + nameof(IsInteractable), true);
+            _playButtonShown = data.GetValue("UnityMVVM." + nameof(PlayButtonShown), true);
+            _backButtonShown = data.GetValue<bool>("UnityMVVM." + nameof(BackButtonShown));
+            _statesButtonsShown = data.GetValue("UnityMVVM." + nameof(StatesButtonsShown), true);
             _viewManager = viewManager;
             _mainMenu3dController = payload.Controller;
         }

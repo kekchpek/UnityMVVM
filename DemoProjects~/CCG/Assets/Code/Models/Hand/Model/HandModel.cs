@@ -24,8 +24,8 @@ namespace CCG.Models.Hand.Model
         public HandModel()
         {
             var data = new DragonDataEnvironment();
-            _isArcPattern = data.GetValue(nameof(IsArchPattern), true);
-            _cardsCount = data.GetValue<int>(nameof(CardsCount));
+            _isArcPattern = data.GetValue("UnityMVVM." + nameof(IsArchPattern), true);
+            _cardsCount = data.GetValue<int>("UnityMVVM." + nameof(CardsCount));
         }
 
         public void AddCard(ICardMutableModel card)

@@ -37,10 +37,10 @@ namespace CCG.MVVM.Card.ViewModel
             IHandModel handModel)
         {
             var data = new DragonDataEnvironment();
-            _position = data.GetValue<Vector2>(nameof(PositionInHand));
-            _rotation = data.GetValue<float>(nameof(RotationInHand));
-            _isSelected = data.GetValue<bool>(nameof(IsSelected));
-            _isOverBoard = data.GetValue<bool>(nameof(IsOverBoard));
+            _position = data.GetValue<Vector2>("UnityMVVM." + nameof(PositionInHand));
+            _rotation = data.GetValue<float>("UnityMVVM." + nameof(RotationInHand));
+            _isSelected = data.GetValue<bool>("UnityMVVM." + nameof(IsSelected));
+            _isOverBoard = data.GetValue<bool>("UnityMVVM." + nameof(IsOverBoard));
             _card = payload.Card;
             _handModel = handModel;
             _card.Destroyed += OnCardDestroyed;

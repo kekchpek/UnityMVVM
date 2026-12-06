@@ -1,6 +1,6 @@
 {
   "name": "com.kekchpek.umvvm",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "displayName": "UnityMVVM",
   "description": "MVVM framework for Unity built on Extenject.",
   "unity": "2022.3",

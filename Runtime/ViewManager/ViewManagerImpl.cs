@@ -28,7 +28,7 @@ namespace UnityMVVM.ViewManager
         private string? _openingLayer;
 
         private readonly Mutable<string?> _highestBusyLayer =
-            new DragonDataEnvironment().GetValue<string?>(nameof(HighestBusyLayer));
+            new DragonDataEnvironment().GetValue<string?>("UnityMVVM." + nameof(HighestBusyLayer));
 
         public event Action<(string layerId, string viewName, IPayload? viewPayload)>? ViewOpened;
         public event Action<(string layerId, string viewName)>? ViewClosedImplicitly;

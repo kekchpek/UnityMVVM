@@ -18,7 +18,7 @@ namespace CCG.MVVM.TimeCounter
         private bool _isCounting;
         
         private readonly Mutable<float> _timeInSeconds =
-            new DragonDataEnvironment().GetValue<float>(nameof(TimeInSeconds));
+            new DragonDataEnvironment().GetValue<float>("UnityMVVM." + nameof(TimeInSeconds));
 
         public Bindable<float> TimeInSeconds => _timeInSeconds;
 

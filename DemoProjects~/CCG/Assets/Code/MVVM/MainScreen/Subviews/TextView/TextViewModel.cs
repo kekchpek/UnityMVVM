@@ -11,7 +11,7 @@ namespace CCG.MVVM.MainScreen.Subviews.TextView
 
         public TextViewModel(TextViewPayload payload)
         {
-            _text = new DragonDataEnvironment().GetValue(nameof(Text), defaultValue: payload.text);
+            _text = new DragonDataEnvironment().GetValue("UnityMVVM." + nameof(Text), defaultValue: payload.text);
         }
         
     }

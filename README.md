@@ -35,7 +35,7 @@ Open `DemoProjects~/QuickStartUnityMVVM` or `DemoProjects~/CCG` in Unity Hub. Bo
 
 Use `GetValue<T>(dataName)` or `GetValue<T>(dataName, defaultValue: value)` on `DragonDataEnvironment` to store values in DragonData's non-saving container. Both overloads support unmanaged values and managed references such as strings, view models, and Unity objects.
 
-Use the same environment, type, and name to bind to an existing value. The static `DragonData` API uses the application's shared environment. Give individual view models their own environments when they need independent values.
+UnityMVVM keys use the `UnityMVVM.<data name>` format, such as `UnityMVVM.CurrentView`. Use the same environment, type, and full key to bind to an existing value. The static `DragonData` API uses the application's shared environment. Give individual view models their own environments when they need independent values.
 
 Both methods return a writable `Mutable<T>` that converts to a read-only `Bindable<T>`. `ViewBehaviour.SmartBind` accepts this read-only handle and removes the subscription when the view model is cleared.
 
@@ -135,7 +135,7 @@ public interface IMyViewModel : IViewModel
 public class MyViewModel : ViewModel, IMyViewModel
 {
     private readonly Mutable<string> _text =
-        new DragonDataEnvironment().GetValue<string>(nameof(Text), defaultValue: string.Empty);
+        new DragonDataEnvironment().GetValue<string>("UnityMVVM." + nameof(Text), defaultValue: string.Empty);
 
     public Bindable<string> Text => _text;
 

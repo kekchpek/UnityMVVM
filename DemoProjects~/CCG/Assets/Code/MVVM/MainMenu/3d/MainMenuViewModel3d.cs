@@ -15,7 +15,7 @@ namespace CCG.MVVM.MainMenu
         private IControllablePromise _changeStatePromise;
 
         private readonly Mutable<MainMenuState> _state =
-            new DragonDataEnvironment().GetValue<MainMenuState>(nameof(State));
+            new DragonDataEnvironment().GetValue<MainMenuState>("UnityMVVM." + nameof(State));
 
         public Bindable<MainMenuState> State => _state;
 
