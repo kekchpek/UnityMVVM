@@ -165,7 +165,7 @@ namespace UnityMVVM.ViewManager
                     // close opened view
                     var openedViewModel = _layers[i].CurrentView.Value;
                     string? openedViewName = null;
-                    if (openedViewModel!= null)
+                    if (openedViewModel != null)
                         openedViewName = _createdViewsNames[openedViewModel];
                     await _layers[i].Clear();
                     if (openedViewName != null)
@@ -178,7 +178,8 @@ namespace UnityMVVM.ViewManager
                         return viewModel;
                     }
                 }
-                throw new InvalidOperationException($"Can not find view layer with id = {viewLayerId}");
+                Debug.LogError($"Can not find view layer with id = {viewLayerId}");
+                return null;
             }
             finally
             {

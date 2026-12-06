@@ -523,6 +523,7 @@ namespace UnityMVVM.DI
         /// <param name="container">The MVVM container.</param>
         public static DiContainer GetViewsContainer(this DiContainer container)
         {
+            
             if (!ContainerEnvironments.TryGetValue(container, out var env))
             {
                 throw new InvalidOperationException($"Provided container does not contain container for the view-model layer. " +

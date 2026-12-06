@@ -54,7 +54,7 @@ namespace UnityMVVM.DI.Mapper
                 {
                     throw new Exception($"View should inherit {nameof(MonoBehaviour)}");
                 }
-                if (!viewType.Interfaces().ContainsItem(typeof(IViewModel)))
+                if (!viewModelType.Interfaces().ContainsItem(typeof(IViewModel)))
                 {
                     throw new Exception($"View model should implement {nameof(IViewModel)}");
                 }
