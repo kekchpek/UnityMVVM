@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 using UnityMVVM.ViewManager.ViewLayer;
 using UnityMVVM.ViewModelCore;
@@ -30,7 +30,7 @@ namespace UnityMVVM.ViewManager
         /// <summary>
         /// Returns the highest layer, that have an opened view on.
         /// </summary>
-        IBindable<string?> HighestBusyLayer { get; }
+        Bindable<string?> HighestBusyLayer { get; }
 
         /// <summary>
         /// Returns all view layer ids.

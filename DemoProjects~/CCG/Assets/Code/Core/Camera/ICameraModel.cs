@@ -1,9 +1,9 @@
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 
 namespace CCG.Core.Camera
 {
     public interface ICameraModel
     {
-        IBindable<UnityEngine.Camera> CurrentCamera { get; }
+        Bindable<UnityEngine.Camera> CurrentCamera { get; }
     }
 }

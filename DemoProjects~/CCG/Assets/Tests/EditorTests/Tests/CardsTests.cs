@@ -5,6 +5,7 @@ using CCG.MVVM.Card.Model;
 using CCG.MVVM.Card.ViewModel;
 using CCG.MVVM.MainScreen.ViewModel;
 using CCG.Tests.Editor.Core;
+using Kekchpek.DragonData;
 using NSubstitute;
 using NUnit.Framework;
 using UnityMVVM.ViewModelCore;
@@ -120,11 +121,14 @@ namespace CCG.Tests.Editor
         {
             // Arrange
             // Create single card.
+            var data = new DragonDataEnvironment();
             var card = Substitute.For<ICardModel>();
+            card.IndexInHand.Returns((Bindable<int>)data.GetValue<int>(nameof(ICardModel.IndexInHand)));
             
             // Create hand model for this card.
             var handModel = Substitute.For<IHandModel>();
-            handModel.CardsCount.Returns(1);
+            handModel.CardsCount.Returns((Bindable<int>)data.GetValue(nameof(IHandModel.CardsCount), 1));
+            handModel.IsArchPattern.Returns((Bindable<bool>)data.GetValue<bool>(nameof(IHandModel.IsArchPattern)));
             handModel.MaxCardsCount.Returns(10);
             handModel.GetCards().Returns(new[] { card });
             

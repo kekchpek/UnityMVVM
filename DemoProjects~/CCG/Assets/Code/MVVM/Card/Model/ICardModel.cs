@@ -1,5 +1,5 @@
 ﻿using System;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 
 namespace CCG.MVVM.Card.Model
@@ -9,19 +9,19 @@ namespace CCG.MVVM.Card.Model
         public event Action<ICardModel> Played;
         public event Action<ICardModel> Destroyed;
         
-        IBindable<int> Health { get; }
+        Bindable<int> Health { get; }
         
-        IBindable<int> Attack { get; }
+        Bindable<int> Attack { get; }
         
-        IBindable<int> Mana { get; }
+        Bindable<int> Mana { get; }
         
-        IBindable<string> Description { get; }
+        Bindable<string> Description { get; }
         
-        IBindable<string> Title { get; }
+        Bindable<string> Title { get; }
 
-        IBindable<Texture2D> Icon { get; }
+        Bindable<Texture2D> Icon { get; }
         
-        IBindable<int> IndexInHand { get; }
+        Bindable<int> IndexInHand { get; }
 
         void Play();
 

@@ -1,14 +1,12 @@
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityMVVM.ViewModelCore;
 
 namespace UnityMVVM.QuickStart
 {
     public interface IMyViewModel : IViewModel
     {
-        // The bindable string value.
-        IBindable<string> Text { get; }
-        
-        // The handler for ui button click event.
+        Bindable<string> Text { get; }
+
         void OnTextChangeClick();
     }
 }

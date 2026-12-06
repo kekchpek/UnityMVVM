@@ -1,7 +1,7 @@
 {
   "name": "UnityMVVM",
   "rootNamespace": "UnityMVVM",
-  "references": ["Zenject"],
+  "references": ["Zenject", "DragonData"],
   "overrideReferences": true,
-  "precompiledReferences": ["AsyncReactAwait.dll", "Zenject-usage.dll"]
+  "precompiledReferences": ["Zenject-usage.dll"]
 }

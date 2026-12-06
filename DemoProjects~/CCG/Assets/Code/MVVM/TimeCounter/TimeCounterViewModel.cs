@@ -1,6 +1,6 @@
 using System;
-using AsyncReactAwait.Bindable;
 using CCG.Core;
+using Kekchpek.DragonData;
 using SurvivedWarrior.MVVM.Models.Time;
 using UnityMVVM.ViewManager;
 using UnityMVVM.ViewModelCore;
@@ -17,9 +17,10 @@ namespace CCG.MVVM.TimeCounter
 
         private bool _isCounting;
         
-        private readonly IMutable<float> _timeInSeconds = new Mutable<float>();
+        private readonly Mutable<float> _timeInSeconds =
+            new DragonDataEnvironment().GetValue<float>(nameof(TimeInSeconds));
 
-        public IBindable<float> TimeInSeconds => _timeInSeconds;
+        public Bindable<float> TimeInSeconds => _timeInSeconds;
 
         public TimeCounterViewModel(
             IViewManager viewManager,

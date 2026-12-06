@@ -1,7 +1,7 @@
 {
   "name": "UnityMVVM.Tests",
   "rootNamespace": "UnityMVVM.Tests",
-  "references": ["UnityMVVM", "Zenject", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "references": ["UnityMVVM", "DragonData", "Zenject", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
   "includePlatforms": ["Editor"],
   "overrideReferences": true,
   "precompiledReferences": ["nunit.framework.dll"],

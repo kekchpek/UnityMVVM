@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AsyncReactAwait.Bindable;
-using AsyncReactAwait.Bindable.BindableExtensions;
 using AsyncReactAwait.Promises;
 using JetBrains.Annotations;
+using Kekchpek.DragonData;
 using UnityEngine;
 
 namespace SurvivedWarrior.MVVM.Models.Time
@@ -15,7 +14,10 @@ namespace SurvivedWarrior.MVVM.Models.Time
         private long _startupTimestamp;
         private long? _localTimeOffset;
 
-        private readonly IMutable<long> _currentTimestamp = new Mutable<long>();
+        private Mutable<long>? _currentTimestamp;
+
+        private Mutable<long> Timestamp =>
+            _currentTimestamp ??= new DragonDataEnvironment().GetValue<long>(nameof(CurrentTimestamp));
 
         private readonly Dictionary<string, ITimeline> _timelines = new();
         private readonly HashSet<string> _pausedTimelines = new();
@@ -33,15 +35,16 @@ namespace SurvivedWarrior.MVVM.Models.Time
             }
         }
 
-        public IBindable<long> CurrentTimestamp
+        public Bindable<long> CurrentTimestamp
         {
             get
             {
-                if (_currentTimestamp.Value == 0)
+                var timestamp = Timestamp;
+                if (timestamp.Value == 0)
                 {
                     Update();
                 }
-                return _currentTimestamp;
+                return timestamp;
             }
         }
 
@@ -108,9 +111,10 @@ namespace SurvivedWarrior.MVVM.Models.Time
                 Debug.Log($"Application start time = {new DateTime(_startupTimestamp)}");
             }
 
-            var prevVal = _currentTimestamp.Value;
+            var timestamp = Timestamp;
+            var prevVal = timestamp.Value;
             var currentTimeStamp = CurrentTimestampInternal;
-            _currentTimestamp.Set(currentTimeStamp);
+            timestamp.Set(currentTimeStamp);
             foreach (var kvp in _timelines
                          .Where(t => !_pausedTimelines.Contains(t.Key)))
             {

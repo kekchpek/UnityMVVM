@@ -1,5 +1,5 @@
 ﻿using System;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -7,29 +7,29 @@ namespace CCG.MVVM.Card.Model
 {
     public class CardModel : ICardMutableModel
     {
-        private Mutable<int> _health = new();
-        private Mutable<int> _attack = new();
-        private Mutable<int> _mana = new();
-        private Mutable<int> _indexInHand = new();
-        private Mutable<string> _description = new();
-        private Mutable<string> _title = new();
-        private Mutable<Texture2D> _icon = new();
+        private readonly Mutable<int> _health;
+        private readonly Mutable<int> _attack;
+        private readonly Mutable<int> _mana;
+        private readonly Mutable<int> _indexInHand;
+        private readonly Mutable<string> _description;
+        private readonly Mutable<string> _title;
+        private readonly Mutable<Texture2D> _icon;
         
         private bool _isPlayed;
 
-        public IBindable<int> Health => _health;
+        public Bindable<int> Health => _health;
 
-        public IBindable<int> Attack => _attack;
+        public Bindable<int> Attack => _attack;
 
-        public IBindable<int> Mana => _mana;
+        public Bindable<int> Mana => _mana;
         
-        public IBindable<string> Description => _description;
+        public Bindable<string> Description => _description;
         
-        public IBindable<string> Title => _title;
+        public Bindable<string> Title => _title;
         
-        public IBindable<Texture2D> Icon => _icon;
+        public Bindable<Texture2D> Icon => _icon;
 
-        public IBindable<int> IndexInHand => _indexInHand;
+        public Bindable<int> IndexInHand => _indexInHand;
 
         public event Action<ICardModel> Played;
         public event Action<ICardModel> Destroyed;
@@ -37,12 +37,14 @@ namespace CCG.MVVM.Card.Model
         public CardModel(int health, int attack, int mana,
             string description, string title, Texture2D icon)
         {
-            _health.Value = health;
-            _attack.Value = attack;
-            _mana.Value = mana;
-            _description.Value = description;
-            _title.Value = title;
-            _icon.Value = icon;
+            var data = new DragonDataEnvironment();
+            _health = data.GetValue(nameof(Health), health);
+            _attack = data.GetValue(nameof(Attack), attack);
+            _mana = data.GetValue(nameof(Mana), mana);
+            _indexInHand = data.GetValue<int>(nameof(IndexInHand));
+            _description = data.GetValue(nameof(Description), defaultValue: description);
+            _title = data.GetValue(nameof(Title), defaultValue: title);
+            _icon = data.GetValue(nameof(Icon), defaultValue: icon);
         }
         
         public void Play()

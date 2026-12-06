@@ -3,9 +3,9 @@ The MVVM pattern core implemented for Unity3d.
 
 ## Installation
 
-UnityMVVM requires Unity 2022.3 or later and Git. It uses Extenject for dependency injection and AsyncReactAwait for bindable properties. Unity resolves both packages from OpenUPM.
+UnityMVVM requires Unity 2022.3 or later and Git. The DragonData integration was verified on Unity 2022.3.62f3. Unity resolves Extenject from OpenUPM and DragonData from Git.
 
-Add the following entries to your project's `Packages/manifest.json`. If the project already uses OpenUPM, add the two scopes to its existing registry entry.
+Add the following entries to your project's `Packages/manifest.json`. If the project already uses OpenUPM, add the Extenject scope to its existing registry entry.
 
 ```json
 {
@@ -13,22 +13,31 @@ Add the following entries to your project's `Packages/manifest.json`. If the pro
     {
       "name": "OpenUPM",
       "url": "https://package.openupm.com",
-      "scopes": ["com.kekchpek.ara", "com.svermeulen.extenject"]
+      "scopes": ["com.svermeulen.extenject"]
     }
   ],
   "dependencies": {
+    "com.kekchpek.dragon-data": "https://github.com/kekchpek/DragonData.git#v0.3.0",
     "com.kekchpek.umvvm": "https://github.com/kekchpek/UnityMVVM.git"
   }
 }
 ```
 
-With OpenUPM configured, you can also open **Window → Package Manager → + → Install package from git URL** and paste `https://github.com/kekchpek/UnityMVVM.git`. Scripts in a custom assembly definition should reference `UnityMVVM`.
+With OpenUPM configured, you can also use **Window → Package Manager → + → Install package from git URL**. Install DragonData first, then UnityMVVM, using the URLs above. Add `UnityMVVM` to custom assembly definitions that use the framework and `DragonData` to those that use DragonData handles.
 
 When upgrading an existing project, remove any manually copied `UnityMVVM.dll`. Use one installation of each dependency to avoid assembly conflicts.
 
 ## Demo projects
 
 Open `DemoProjects~/QuickStartUnityMVVM` or `DemoProjects~/CCG` in Unity Hub. Both projects load UnityMVVM from the repository root. The CCG project includes Edit Mode tests for the demo and the package.
+
+## Runtime data
+
+Use `GetValue<T>(dataName)` or `GetValue<T>(dataName, defaultValue: value)` on `DragonDataEnvironment` to store values in DragonData's non-saving container. Both overloads support unmanaged values and managed references such as strings, view models, and Unity objects.
+
+Use the same environment, type, and name to bind to an existing value. The static `DragonData` API uses the application's shared environment. Give individual view models their own environments when they need independent values.
+
+Both methods return a writable `Mutable<T>` that converts to a read-only `Bindable<T>`. `ViewBehaviour.SmartBind` accepts this read-only handle and removes the subscription when the view model is cleared.
 
 ## Concept
 <details>
@@ -109,76 +118,65 @@ In addition, I would like to say that ViewModel- and View-only dependencies is n
   
 This section shows how to create and open a view. The complete example lives in `DemoProjects~/QuickStartUnityMVVM`.
 
-Firstly, we should create a view and its view-model to open anything. Lets create simple View-ViewModel pair.
+The view model exposes a read-only DragonData handle for its text. Each instance has its own environment, and each button click updates the text in the non-saving container.
 
-The interface for view model:
 ```csharp
-    public interface IMyViewModel : IViewModel
+using System;
+using Kekchpek.DragonData;
+using UnityMVVM.ViewModelCore;
+
+public interface IMyViewModel : IViewModel
+{
+    Bindable<string> Text { get; }
+
+    void OnTextChangeClick();
+}
+
+public class MyViewModel : ViewModel, IMyViewModel
+{
+    private readonly Mutable<string> _text =
+        new DragonDataEnvironment().GetValue<string>(nameof(Text), defaultValue: string.Empty);
+
+    public Bindable<string> Text => _text;
+
+    public void OnTextChangeClick()
     {
-        // The bindable string value.
-        IBindable<string> Text { get; }
-        
-        // The handler for ui button click event.
-        void OnTextChangeClick();
+        _text.Set(Guid.NewGuid().ToString());
     }
+}
 ```
 
-The view model implementation:
+`SmartBind` reads the current text when the view model is attached and refreshes the view on each change.
+
 ```csharp
-    public class MyViewModel : ViewModel, IMyViewModel
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityMVVM;
+
+public class MyViewBehaviour : ViewBehaviour<IMyViewModel>
+{
+    [SerializeField] private TMP_Text _text;
+    [SerializeField] private Button _changeTextButton;
+
+    protected override void OnViewModelSet()
     {
-        
-        // Private accessor to mutate a string value.
-        private readonly IMutable<string> _text = new Mutable<string>();
-        
-        // Public bind/read only access to string value.
-        public IBindable<string> Text => _text;
-        
-        public void OnTextChangeClick()
-        {
-            // Set new random text.
-            _text.Set(Guid.NewGuid().ToString());
-        }
+        base.OnViewModelSet();
+        SmartBind(ViewModel!.Text, OnTextChanged);
+        _changeTextButton.onClick.AddListener(ViewModel!.OnTextChangeClick);
     }
-```
 
-The view behaviour:
-```csharp
-
-    public class MyViewBehaviour : ViewBehaviour<IMyViewModel>
+    private void OnTextChanged(string text)
     {
-
-        // The component to display a text.
-        [SerializeField] private TMP_Text _text;
-        // The button component.
-        [SerializeField] private Button _changeTextButton;
-        
-        // Initialize all subscriptions and bindings between view and view-model.
-        protected override void OnViewModelSet()
-        {
-            base.OnViewModelSet();
-            // Set text handler.
-            ViewModel!.Text.Bind(OnTextChanged);
-            // Subscribe for button click.
-            _changeTextButton.onClick.AddListener(ViewModel!.OnTextChangeClick);
-        }
-
-        // Handler for view-model text value changing.
-        private void OnTextChanged(string text)
-        {
-            _text.text = text;
-        }
-
-        // Release all subscriptions and bindings between view and view-model.
-        protected override void OnViewModelClear()
-        {
-            base.OnViewModelClear();
-            // Remove text handler.
-            ViewModel!.Text.Unbind(OnTextChanged);
-            // Unsubscribe for button click.
-            _changeTextButton.onClick.RemoveListener(ViewModel!.OnTextChangeClick);
-        }
+        _text.text = text;
     }
+
+    protected override void OnViewModelClear()
+    {
+        base.OnViewModelClear();
+        _changeTextButton.onClick.RemoveListener(ViewModel!.OnTextChangeClick);
+    }
+}
 ```
 
 After we create a View-ViewModel pair, we should open our view in the game. To do this, we should install the view into Zenject container before.

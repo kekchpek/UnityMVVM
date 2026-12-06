@@ -1,4 +1,4 @@
-﻿using AsyncReactAwait.Bindable;
+﻿using Kekchpek.DragonData;
 using UnityEngine;
 using UnityMVVM.ViewModelCore;
 
@@ -6,25 +6,25 @@ namespace CCG.MVVM.Card.ViewModel
 {
     public interface ICardViewModel : IViewModel
     {
-        IBindable<int> Health { get; }
+        Bindable<int> Health { get; }
         
-        IBindable<int> Attack { get; }
+        Bindable<int> Attack { get; }
         
-        IBindable<int> Mana { get; }
+        Bindable<int> Mana { get; }
         
-        IBindable<string> Description { get; }
+        Bindable<string> Description { get; }
         
-        IBindable<string> Title { get; }
+        Bindable<string> Title { get; }
 
-        IBindable<Texture2D> Icon { get; }
+        Bindable<Texture2D> Icon { get; }
         
-        IBindable<bool> IsSelected { get; }
+        Bindable<bool> IsSelected { get; }
         
-        IBindable<bool> IsOverBoard { get; }
+        Bindable<bool> IsOverBoard { get; }
         
-        IBindable<float> RotationInHand { get; }
+        Bindable<float> RotationInHand { get; }
         
-        IBindable<Vector2> PositionInHand { get; }
+        Bindable<Vector2> PositionInHand { get; }
 
         void OnMouseClickDown();
         void OnMouseClickUp();

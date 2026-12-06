@@ -1,9 +1,9 @@
 using System;
-using AsyncReactAwait.Bindable;
 using CCG.Core;
 using CCG.MVVM.MainScreen.ViewModel;
 using CCG.MVVM.TimeCounter;
 using CCG.Tests.Editor.Core;
+using Kekchpek.DragonData;
 using NSubstitute;
 using NUnit.Framework;
 using SurvivedWarrior.MVVM.Models.Time;
@@ -16,9 +16,7 @@ namespace CCG.Tests.Editor
         public void TimeChanged_TimeCounted()
         {
             // Arrange
-            var timeManager = Substitute.For<ITimeManager>();
-            var timeProp = new Mutable<long>();
-            timeManager.CurrentTimestamp.Returns(timeProp);
+            var (timeManager, timeProp) = CreateTimeManager();
             var testApp = TestApplication.Create(rebindMap: new []
             {
                 (typeof(ITimeManager), (object)timeManager)
@@ -40,7 +38,7 @@ namespace CCG.Tests.Editor
         public void Initialization_TimeIsZero()
         {
             // Arrange
-            var timeManager = Substitute.For<ITimeManager>();
+            var (timeManager, _) = CreateTimeManager();
             var testApp = TestApplication.Create(rebindMap: new []
             {
                 (typeof(ITimeManager), (object)timeManager)
@@ -61,9 +59,7 @@ namespace CCG.Tests.Editor
         public void TimeChanged_ButPopupOpened_TimeNotCounted()
         {
             // Arrange
-            var timeManager = Substitute.For<ITimeManager>();
-            var timeProp = new Mutable<long>();
-            timeManager.CurrentTimestamp.Returns(timeProp);
+            var (timeManager, timeProp) = CreateTimeManager();
             var testApp = TestApplication.Create(rebindMap: new []
             {
                 (typeof(ITimeManager), (object)timeManager)
@@ -81,6 +77,14 @@ namespace CCG.Tests.Editor
 
             // Assert
             Assert.AreEqual(0f, counter.TimeInSeconds.Value);
+        }
+
+        private static (ITimeManager Manager, Mutable<long> Timestamp) CreateTimeManager()
+        {
+            var timeManager = Substitute.For<ITimeManager>();
+            var timestamp = new DragonDataEnvironment().GetValue<long>(nameof(ITimeManager.CurrentTimestamp));
+            timeManager.CurrentTimestamp.Returns((Bindable<long>)timestamp);
+            return (timeManager, timestamp);
         }
     }
 }

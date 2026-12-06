@@ -1,17 +1,17 @@
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 
 namespace CCG.MVVM.MainScreen.Subviews.TextView
 {
     public class TextViewModel : UnityMVVM.ViewModelCore.ViewModel, ITextViewModel
     {
 
-        private readonly Mutable<string> _text = new();
+        private readonly Mutable<string> _text;
 
-        public IBindable<string> Text => _text;
+        public Bindable<string> Text => _text;
 
         public TextViewModel(TextViewPayload payload)
         {
-            _text.Value = payload.text;
+            _text = new DragonDataEnvironment().GetValue(nameof(Text), defaultValue: payload.text);
         }
         
     }

@@ -1,22 +1,18 @@
 using System;
-using AsyncReactAwait.Bindable;
-using AsyncReactAwait.Bindable.BindableExtensions;
+using Kekchpek.DragonData;
 using UnityMVVM.ViewModelCore;
 
 namespace UnityMVVM.QuickStart
 {
     public class MyViewModel : ViewModel, IMyViewModel
     {
-        
-        // Private accessor to mutate a string value.
-        private readonly IMutable<string> _text = new Mutable<string>();
-        
-        // Public bind/read only access to the string value.
-        public IBindable<string> Text => _text;
-        
+        private readonly Mutable<string> _text =
+            new DragonDataEnvironment().GetValue<string>(nameof(Text), defaultValue: string.Empty);
+
+        public Bindable<string> Text => _text;
+
         public void OnTextChangeClick()
         {
-            // Set new random text.
             _text.Set(Guid.NewGuid().ToString());
         }
     }

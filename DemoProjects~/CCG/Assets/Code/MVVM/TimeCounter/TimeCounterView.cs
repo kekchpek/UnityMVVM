@@ -11,18 +11,12 @@ namespace CCG.MVVM.TimeCounter
         protected override void OnViewModelSet()
         {
             base.OnViewModelSet();
-            ViewModel!.TimeInSeconds.Bind(OnTimeChanged);
+            SmartBind(ViewModel!.TimeInSeconds, OnTimeChanged);
         }
 
         private void OnTimeChanged(float time)
         {
             _text.text = time.ToString("0.0");
-        }
-
-        protected override void OnViewModelClear()
-        {
-            base.OnViewModelClear();
-            ViewModel!.TimeInSeconds.Unbind(OnTimeChanged);
         }
     }
 }

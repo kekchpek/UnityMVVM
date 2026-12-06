@@ -1,4 +1,4 @@
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityMVVM.ViewModelCore;
 
 namespace CCG.MVVM.SubviewsColorChanger.Color
@@ -6,7 +6,7 @@ namespace CCG.MVVM.SubviewsColorChanger.Color
     public interface IColorViewModel : IViewModel
     {
         
-        IBindable<UnityEngine.Color> Color { get; }
+        Bindable<UnityEngine.Color> Color { get; }
         
     }
 }

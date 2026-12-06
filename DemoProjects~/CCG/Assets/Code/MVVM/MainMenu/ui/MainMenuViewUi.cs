@@ -21,10 +21,10 @@ namespace CCG.MVVM.MainMenu
         protected override void OnViewModelSet()
         {
             base.OnViewModelSet();
-            ViewModel!.IsInteractable.Bind(OnInteractableChanged);
-            ViewModel!.PlayButtonShown.Bind(OnPlayButtonShownChange);
-            ViewModel!.StatesButtonsShown.Bind(OnStatesButtonsShownChanged);
-            ViewModel!.BackButtonShown.Bind(OnBackButtonShownChanged);
+            SmartBind(ViewModel!.IsInteractable, OnInteractableChanged);
+            SmartBind(ViewModel.PlayButtonShown, OnPlayButtonShownChange);
+            SmartBind(ViewModel.StatesButtonsShown, OnStatesButtonsShownChanged);
+            SmartBind(ViewModel.BackButtonShown, OnBackButtonShownChanged);
             _cubeButton.onClick.AddListener(() => ViewModel!.OnSwitchStateButtonPressed(MainMenuState.Cube));
             _sphereButton.onClick.AddListener(() => ViewModel!.OnSwitchStateButtonPressed(MainMenuState.Sphere));
             _cylinderButton.onClick.AddListener(() => ViewModel!.OnSwitchStateButtonPressed(MainMenuState.Cylinder));
@@ -66,10 +66,6 @@ namespace CCG.MVVM.MainMenu
         protected override void OnViewModelClear()
         {
             base.OnViewModelClear();
-            ViewModel!.IsInteractable.Unbind(OnInteractableChanged);
-            ViewModel.PlayButtonShown.Unbind(OnPlayButtonShownChange);
-            ViewModel.StatesButtonsShown.Unbind(OnStatesButtonsShownChanged);
-            ViewModel.BackButtonShown.Unbind(OnBackButtonShownChanged);
             _playButton.onClick.RemoveAllListeners();
             _cubeButton.onClick.RemoveAllListeners();
             _sphereButton.onClick.RemoveAllListeners();

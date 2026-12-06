@@ -2,7 +2,7 @@
 
 using System;
 using System.Threading.Tasks;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 using UnityMVVM.Pool;
 using UnityMVVM.ViewModelCore;
@@ -146,41 +146,68 @@ namespace UnityMVVM
         }
 
         /// <summary>
-        /// Binds the handler to a bindable object and automatically unbind it on view model cleared.
+        /// Binds to a DragonData value until the current view model is cleared.
         /// </summary>
         /// <param name="bindable">The bindable to bind to.</param>
         /// <param name="handler">The handler to being bound.</param>
         /// <param name="callImmediately">Pass true to call handler for current value.</param>
         /// <typeparam name="TBind">The type of bindable value.</typeparam>
-        protected void SmartBind<TBind>(IBindable<TBind> bindable, Action handler, bool callImmediately = true)
+        protected void SmartBind<TBind>(Bindable<TBind> bindable, Action handler, bool callImmediately = true)
         {
-            bindable.Bind(handler, callImmediately);
-            OnViewModelClearedInternal += () => bindable.Unbind(handler);
+            TrackBinding(() => bindable.Bind(handler, callImmediately: false),
+                () => bindable.Unbind(handler), callImmediately ? handler : null);
         }
 
         /// <summary>
-        /// Binds the handler to a bindable object and automatically unbind it on view model cleared.
+        /// Binds to a DragonData value until the current view model is cleared.
         /// </summary>
         /// <param name="bindable">The bindable to bind to.</param>
         /// <param name="handler">The handler to being bound.</param>
         /// <param name="callImmediately">Pass true to call handler for current value.</param>
         /// <typeparam name="TBind">The type of bindable value.</typeparam>
-        protected void SmartBind<TBind>(IBindable<TBind> bindable, Action<TBind> handler, bool callImmediately = true)
+        protected void SmartBind<TBind>(Bindable<TBind> bindable, Action<TBind> handler, bool callImmediately = true)
         {
-            bindable.Bind(handler, callImmediately);
-            OnViewModelClearedInternal += () => bindable.Unbind(handler);
+            TrackBinding(() => bindable.Bind(handler, callImmediately: false),
+                () => bindable.Unbind(handler), callImmediately ? () => handler(bindable.Value) : null);
         }
 
         /// <summary>
-        /// Binds the handler to a bindable object and automatically unbind it on view model cleared.
+        /// Binds to the previous and current DragonData values until the current view model is cleared.
         /// </summary>
         /// <param name="bindable">The bindable to bind to.</param>
         /// <param name="handler">The handler to being bound.</param>
         /// <typeparam name="TBind">The type of bindable value.</typeparam>
-        protected void SmartBind<TBind>(IBindable<TBind> bindable, Action<TBind, TBind> handler)
+        protected void SmartBind<TBind>(Bindable<TBind> bindable, Action<TBind, TBind> handler)
         {
-            bindable.Bind(handler);
-            OnViewModelClearedInternal += () => bindable.Unbind(handler);
+            TrackBinding(() => bindable.Bind(handler), () => bindable.Unbind(handler));
+        }
+
+        private void TrackBinding(Action bind, Action unbind, Action? initialize = null)
+        {
+            var cleared = false;
+            void ClearBinding()
+            {
+                cleared = true;
+                unbind();
+            }
+
+            // DragonData can call subscription observers before Bind returns.
+            OnViewModelClearedInternal += ClearBinding;
+            try
+            {
+                bind();
+                if (!cleared)
+                    initialize?.Invoke();
+            }
+            catch
+            {
+                if (!cleared)
+                {
+                    OnViewModelClearedInternal -= ClearBinding;
+                    ClearBinding();
+                }
+                throw;
+            }
         }
 
         /// <summary>
@@ -188,9 +215,11 @@ namespace UnityMVVM
         /// </summary>
         protected virtual void OnViewModelClear()
         {
-            OnViewModelClearedInternal?.Invoke();
             ViewModel!.Destroyed -= OnViewModelDestroyed;
             ViewModel.SetCloseAnimation(null);
+            var clearBindings = OnViewModelClearedInternal;
+            OnViewModelClearedInternal = null;
+            clearBindings?.Invoke();
         }
     }
 }

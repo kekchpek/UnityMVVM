@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 using UnityMVVM.ViewManager;
 using UnityMVVM.ViewManager.ViewLayer;
@@ -26,7 +26,7 @@ namespace CCG.Core.CustomViewManager
         
         private readonly IViewManager _viewManager;
 
-        public IBindable<string> HighestBusyLayer => _viewManager.HighestBusyLayer;
+        public Bindable<string> HighestBusyLayer => _viewManager.HighestBusyLayer;
 
         public LogViewManagerDecorator(IViewManager viewManager)
         {

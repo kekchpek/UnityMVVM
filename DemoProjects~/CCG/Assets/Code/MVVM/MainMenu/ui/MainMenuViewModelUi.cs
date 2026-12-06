@@ -1,6 +1,6 @@
-﻿using AsyncReactAwait.Bindable;
-using CCG.Core;
+﻿using CCG.Core;
 using CCG.MVVM.CoolPopup.Payload;
+using Kekchpek.DragonData;
 using UnityMVVM.ViewManager;
 using UnityMVVM.ViewModelCore;
 
@@ -12,20 +12,25 @@ namespace CCG.MVVM.MainMenu
 
         private readonly IMainMenu3dController _mainMenu3dController;
 
-        private readonly IMutable<bool> _isInteractable = new Mutable<bool>(true);
-        private readonly IMutable<bool> _playButtonShown = new Mutable<bool>(true);
-        private readonly IMutable<bool> _backButtonShown = new Mutable<bool>();
-        private readonly IMutable<bool> _statesButtonsShown = new Mutable<bool>(true);
+        private readonly Mutable<bool> _isInteractable;
+        private readonly Mutable<bool> _playButtonShown;
+        private readonly Mutable<bool> _backButtonShown;
+        private readonly Mutable<bool> _statesButtonsShown;
 
-        public IBindable<bool> IsInteractable => _isInteractable;
-        public IBindable<bool> PlayButtonShown => _playButtonShown;
-        public IBindable<bool> BackButtonShown => _backButtonShown;
-        public IBindable<bool> StatesButtonsShown => _statesButtonsShown;
+        public Bindable<bool> IsInteractable => _isInteractable;
+        public Bindable<bool> PlayButtonShown => _playButtonShown;
+        public Bindable<bool> BackButtonShown => _backButtonShown;
+        public Bindable<bool> StatesButtonsShown => _statesButtonsShown;
 
         public MainMenuViewModelUi(
             IViewManager viewManager,
             IMainMenuPayloadUi payload)
         {
+            var data = new DragonDataEnvironment();
+            _isInteractable = data.GetValue(nameof(IsInteractable), true);
+            _playButtonShown = data.GetValue(nameof(PlayButtonShown), true);
+            _backButtonShown = data.GetValue<bool>(nameof(BackButtonShown));
+            _statesButtonsShown = data.GetValue(nameof(StatesButtonsShown), true);
             _viewManager = viewManager;
             _mainMenu3dController = payload.Controller;
         }

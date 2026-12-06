@@ -1,12 +1,12 @@
 using System;
-using AsyncReactAwait.Bindable;
 using AsyncReactAwait.Promises;
+using Kekchpek.DragonData;
 
 namespace SurvivedWarrior.MVVM.Models.Time
 {
     public interface ITimeManager
     {
-        IBindable<long> CurrentTimestamp { get; }
+        Bindable<long> CurrentTimestamp { get; }
         long TimestampSinceStart { get; }
         long LocalTimeOffset { get; }
         void Pause(string timeline);

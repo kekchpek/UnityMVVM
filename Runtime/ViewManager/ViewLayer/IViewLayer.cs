@@ -1,7 +1,7 @@
 ﻿#nullable enable
 
 using System.Threading.Tasks;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 using UnityMVVM.ViewModelCore;
 
@@ -27,7 +27,7 @@ namespace UnityMVVM.ViewManager.ViewLayer
         /// <summary>
         /// Current layer view model.
         /// </summary>
-        IBindable<IViewModel?> CurrentView { get; }
+        Bindable<IViewModel?> CurrentView { get; }
 
         /// <summary>
         /// Close root view model.

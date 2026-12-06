@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityEngine;
 using UnityEngine.Scripting;
 using UnityMVVM.DI;
@@ -27,13 +27,14 @@ namespace UnityMVVM.ViewManager
 
         private string? _openingLayer;
 
-        private readonly IMutable<string?> _highestBusyLayer = new Mutable<string?>();
+        private readonly Mutable<string?> _highestBusyLayer =
+            new DragonDataEnvironment().GetValue<string?>(nameof(HighestBusyLayer));
 
         public event Action<(string layerId, string viewName, IPayload? viewPayload)>? ViewOpened;
         public event Action<(string layerId, string viewName)>? ViewClosedImplicitly;
 
         /// <inheritdoc />
-        public IBindable<string?> HighestBusyLayer => _highestBusyLayer;
+        public Bindable<string?> HighestBusyLayer => _highestBusyLayer;
 
         /// <summary>
         /// Default constructor.
@@ -56,12 +57,8 @@ namespace UnityMVVM.ViewManager
             _viewsContainer = viewsContainerAdapter;
             foreach (var viewLayer in _layers)
             {
-                viewLayer.CurrentView.Bind(OnLayerViewChanged);
+                viewLayer.CurrentView.Bind(UpdateHighestViewLayer, callImmediately: false);
             }
-        }
-
-        private void OnLayerViewChanged()
-        {
             UpdateHighestViewLayer();
         }
 
@@ -76,7 +73,7 @@ namespace UnityMVVM.ViewManager
                 }
             }
 
-            _highestBusyLayer.Value = highestLayerId;
+            _highestBusyLayer.Set(highestLayerId);
         }
 
         public async ValueTask OpenExact(string viewLayerId, string viewName, IPayload? payload = null)

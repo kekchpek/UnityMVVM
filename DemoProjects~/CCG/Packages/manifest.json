@@ -1,6 +1,8 @@
 {
   "dependencies": {
     "com.coffee.ui-particle": "https://github.com/mob-sakai/ParticleEffectForUGUI.git",
+    "com.kekchpek.ara": "0.12.0",
+    "com.kekchpek.dragon-data": "https://github.com/kekchpek/DragonData.git#v0.3.0",
     "com.kekchpek.umvvm": "file:../../..",
     "com.svermeulen.extenject": "9.2.0-stcf3",
     "com.unity.ide.rider": "3.0.26",

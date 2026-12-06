@@ -1,7 +1,7 @@
 ﻿using System;
-using AsyncReactAwait.Bindable;
 using AsyncReactAwait.Promises;
 using CCG.Core.Camera;
+using Kekchpek.DragonData;
 using UnityMVVM.ViewManager;
 using UnityMVVM.ViewModelCore;
 
@@ -14,9 +14,10 @@ namespace CCG.MVVM.MainMenu
 
         private IControllablePromise _changeStatePromise;
 
-        private readonly IMutable<MainMenuState> _state = new Mutable<MainMenuState>();
+        private readonly Mutable<MainMenuState> _state =
+            new DragonDataEnvironment().GetValue<MainMenuState>(nameof(State));
 
-        public IBindable<MainMenuState> State => _state;
+        public Bindable<MainMenuState> State => _state;
 
         public MainMenuViewModel3d(IViewManager viewManager)
         {

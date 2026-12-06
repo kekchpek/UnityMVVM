@@ -1,11 +1,11 @@
-﻿using AsyncReactAwait.Bindable;
+﻿using Kekchpek.DragonData;
 using UnityMVVM.ViewModelCore;
 
 namespace CCG.MVVM.MainMenu
 {
     public interface IMainMenuViewModel3d : IViewModel
     {
-        IBindable<MainMenuState> State { get; }
+        Bindable<MainMenuState> State { get; }
 
         void OnStateChangeCompleted();
     }

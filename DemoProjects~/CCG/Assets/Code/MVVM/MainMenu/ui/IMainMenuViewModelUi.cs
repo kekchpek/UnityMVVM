@@ -1,14 +1,14 @@
-﻿using AsyncReactAwait.Bindable;
+﻿using Kekchpek.DragonData;
 using UnityMVVM.ViewModelCore;
 
 namespace CCG.MVVM.MainMenu
 {
     public interface IMainMenuViewModelUi : IViewModel
     {
-        IBindable<bool> IsInteractable { get; }
-        IBindable<bool> PlayButtonShown { get; }
-        IBindable<bool> BackButtonShown { get; }
-        IBindable<bool> StatesButtonsShown { get; }
+        Bindable<bool> IsInteractable { get; }
+        Bindable<bool> PlayButtonShown { get; }
+        Bindable<bool> BackButtonShown { get; }
+        Bindable<bool> StatesButtonsShown { get; }
         void OnSwitchStateButtonPressed(MainMenuState state);
         void OnCoolPopupBtn();
         void OpenColorChanger();

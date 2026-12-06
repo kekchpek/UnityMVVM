@@ -1,10 +1,10 @@
-using AsyncReactAwait.Bindable;
+using Kekchpek.DragonData;
 using UnityMVVM.ViewModelCore;
 
 namespace CCG.MVVM.MainScreen.Subviews.TextView
 {
     public interface ITextViewModel : IViewModel
     {
-        IBindable<string> Text { get; }
+        Bindable<string> Text { get; }
     }
 }

@@ -9,17 +9,24 @@
     },
     "com.kekchpek.ara": {
       "version": "0.12.0",
-      "depth": 1,
+      "depth": 0,
       "source": "registry",
       "dependencies": {},
       "url": "https://package.openupm.com"
+    },
+    "com.kekchpek.dragon-data": {
+      "version": "https://github.com/kekchpek/DragonData.git#v0.3.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "828e238d4b462619f8496e757ab2dfbd1d02db01"
     },
     "com.kekchpek.umvvm": {
       "version": "file:../../..",
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.kekchpek.ara": "0.12.0",
+        "com.kekchpek.dragon-data": "0.3.0",
         "com.svermeulen.extenject": "9.2.0-stcf3"
       }
     },

@@ -2,9 +2,11 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
+using Kekchpek.DragonData;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -95,6 +97,112 @@ namespace UnityMVVM.Tests
             replacement.Destroy();
         }
 
+        [Test]
+        public void LayerBindingsTrackTheHighestOccupiedLayerAndRetainThePreviousValue()
+        {
+            var main = new ViewLayerImpl(LayerId, null!);
+            var overlay = new ViewLayerImpl("overlay", null!);
+            var otherMain = new ViewLayerImpl(LayerId, null!);
+            var manager = new ViewManagerImpl(new[] { main, overlay }, new TestViewFactory());
+            var changes = new List<(string?, string?)>();
+            manager.HighestBusyLayer.Bind((previous, current) => changes.Add((previous, current)));
+
+            var mainView = new ViewModel();
+            var overlayView = new ViewModel();
+            main.Set(mainView);
+            overlay.Set(overlayView);
+            Assert.That(manager.GetView(LayerId), Is.SameAs(mainView));
+            Assert.That(manager.HighestBusyLayer.Value, Is.EqualTo("overlay"));
+            Assert.That(otherMain.CurrentView.Value, Is.Null);
+
+            overlayView.Destroy();
+            mainView.Destroy();
+            Assert.That(manager.HighestBusyLayer.Value, Is.Null);
+            Assert.That(changes, Is.EqualTo(new (string?, string?)[]
+            {
+                (null, LayerId), (LayerId, "overlay"), ("overlay", LayerId), (LayerId, null)
+            }));
+        }
+
+        [Test]
+        public void LayerBindingKeepsBothValuesWhenAHandlerDestroysTheView()
+        {
+            var layer = new ViewLayerImpl(LayerId, null!);
+            var viewModel = new ViewModel();
+            var changes = new List<(IViewModel?, IViewModel?)>();
+            layer.CurrentView.Bind(layer.ClearInstantly, callImmediately: false);
+            layer.CurrentView.Bind((previous, current) => changes.Add((previous, current)));
+
+            layer.Set(viewModel);
+
+            Assert.That(layer.CurrentView.Value, Is.Null);
+            Assert.That(changes, Is.EquivalentTo(new (IViewModel?, IViewModel?)[]
+            {
+                (null, viewModel), (viewModel, null)
+            }));
+        }
+
+        [Test]
+        public void ReusedViewObservesOnlyItsCurrentModelsBindings()
+        {
+            var gameObject = new GameObject();
+            try
+            {
+                var view = gameObject.AddComponent<BindingTestView>();
+                IViewInitializer initializer = view;
+                initializer.SetPartOfPoolableView(true);
+                var original = new BindingTestViewModel(10);
+                var replacement = new BindingTestViewModel(20);
+
+                initializer.SetViewModel(original);
+                original.Count.Set(11);
+                original.Text.Set("original");
+                original.Destroy();
+                initializer.SetViewModel(replacement);
+                original.Count.Set(12);
+                original.Text.Set("stale");
+                replacement.Count.Set(21);
+                replacement.Text.Set("replacement");
+
+                Assert.That(view.Counts, Is.EqualTo(new[] { 10, 11, 20, 21 }));
+                Assert.That(view.Labels, Is.EqualTo(new[] { "original", "replacement" }));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        [TestCase(false, TestName = "SmartBindDetachesWhenItsInitialCallbackDestroysTheViewModel")]
+        [TestCase(true, TestName = "SmartBindSkipsTheInitialCallbackWhenTheSubscriptionObserverDestroysTheViewModel")]
+        public void SmartBindDetachesWhenViewModelIsDestroyedDuringSetup(bool destroyInSubscriptionObserver)
+        {
+            var gameObject = new GameObject();
+            try
+            {
+                var view = gameObject.AddComponent<BindingTestView>();
+                view.DestroyModelOnCount = !destroyInSubscriptionObserver;
+                IViewInitializer initializer = view;
+                initializer.SetPartOfPoolableView(true);
+                var viewModel = new BindingTestViewModel(10);
+                var count = viewModel.Count;
+                if (destroyInSubscriptionObserver)
+                    count.OnAnySubscription += viewModel.Destroy;
+
+                initializer.SetViewModel(viewModel);
+                count.Set(11);
+                viewModel.Text.Set("stale");
+
+                var expectedCounts = destroyInSubscriptionObserver ? Array.Empty<int>() : new[] { 10 };
+                Assert.That(view.Counts, Is.EqualTo(expectedCounts));
+                Assert.That(view.Labels, Is.Empty);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
         private static async Task<(IViewManager Manager, IViewModel Original)> OpenInitialView()
         {
             var layer = new ViewLayerImpl(LayerId, null!);
@@ -151,6 +259,40 @@ namespace UnityMVVM.Tests
             {
                 return new ViewModel();
             }
+        }
+    }
+
+    public sealed class BindingTestViewModel : ViewModel
+    {
+        public Mutable<int> Count { get; }
+        public Mutable<string?> Text { get; }
+
+        public BindingTestViewModel(int count)
+        {
+            var data = new DragonDataEnvironment();
+            Count = data.GetValue(nameof(Count), count);
+            Text = data.GetValue<string?>(nameof(Text));
+        }
+    }
+
+    public sealed class BindingTestView : ViewBehaviour<BindingTestViewModel>
+    {
+        public List<int> Counts { get; } = new List<int>();
+        public List<string?> Labels { get; } = new List<string?>();
+        public bool DestroyModelOnCount { get; set; }
+
+        protected override void OnViewModelSet()
+        {
+            base.OnViewModelSet();
+            SmartBind((Bindable<string?>)ViewModel!.Text, Labels.Add, callImmediately: false);
+            SmartBind((Bindable<int>)ViewModel.Count, OnCountChanged);
+        }
+
+        private void OnCountChanged(int count)
+        {
+            Counts.Add(count);
+            if (DestroyModelOnCount)
+                ViewModel!.Destroy();
         }
     }
 }

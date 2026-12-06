@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using AsyncReactAwait.Bindable;
 using CCG.MVVM.Card.Model;
+using Kekchpek.DragonData;
 using UnityEngine;
 
 namespace CCG.Models.Hand.Model
@@ -11,15 +11,22 @@ namespace CCG.Models.Hand.Model
     {
         private readonly IList<ICardMutableModel> _cards = new List<ICardMutableModel>();
 
-        private readonly IMutable<bool> _isArcPattern = new Mutable<bool>(true);
-        private readonly IMutable<int> _cardsCount = new Mutable<int>();
+        private readonly Mutable<bool> _isArcPattern;
+        private readonly Mutable<int> _cardsCount;
 
         public event Action<ICardModel> CardRemoved;
         public event Action<ICardModel> CardAdded;
         public int MaxCardsCount => Config.ConfigData.MaxCardsInHand;
-        public IBindable<int> CardsCount => _cardsCount;
+        public Bindable<int> CardsCount => _cardsCount;
 
-        public IBindable<bool> IsArchPattern => _isArcPattern;
+        public Bindable<bool> IsArchPattern => _isArcPattern;
+
+        public HandModel()
+        {
+            var data = new DragonDataEnvironment();
+            _isArcPattern = data.GetValue(nameof(IsArchPattern), true);
+            _cardsCount = data.GetValue<int>(nameof(CardsCount));
+        }
 
         public void AddCard(ICardMutableModel card)
         {

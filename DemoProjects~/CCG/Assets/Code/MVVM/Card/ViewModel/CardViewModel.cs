@@ -1,6 +1,6 @@
-﻿using AsyncReactAwait.Bindable;
-using CCG.Models.Hand.Model;
+﻿using CCG.Models.Hand.Model;
 using CCG.MVVM.Card.Model;
+using Kekchpek.DragonData;
 using UnityEngine;
 
 namespace CCG.MVVM.Card.ViewModel
@@ -11,31 +11,36 @@ namespace CCG.MVVM.Card.ViewModel
         private readonly ICardModel _card;
         private readonly IHandModel _handModel;
 
-        private readonly Mutable<Vector2> _position = new();
-        private readonly Mutable<float> _rotation = new();
-        private readonly Mutable<bool> _isSelected = new();
-        private readonly Mutable<bool> _isOverBoard = new();
+        private readonly Mutable<Vector2> _position;
+        private readonly Mutable<float> _rotation;
+        private readonly Mutable<bool> _isSelected;
+        private readonly Mutable<bool> _isOverBoard;
         
         
         private Vector2 _positionInHand;
         private float _rotationInHand;
         
-        public IBindable<Vector2> PositionInHand => _position;
-        public IBindable<float> RotationInHand => _rotation;
-        public IBindable<int> Health => _card.Health;
-        public IBindable<int> Attack => _card.Attack;
-        public IBindable<int> Mana => _card.Mana;
-        public IBindable<string> Description => _card.Description;
-        public IBindable<string> Title => _card.Title;
-        public IBindable<Texture2D> Icon => _card.Icon;
-        public IBindable<bool> IsSelected => _isSelected;
-        public IBindable<bool> IsOverBoard => _isOverBoard;
+        public Bindable<Vector2> PositionInHand => _position;
+        public Bindable<float> RotationInHand => _rotation;
+        public Bindable<int> Health => _card.Health;
+        public Bindable<int> Attack => _card.Attack;
+        public Bindable<int> Mana => _card.Mana;
+        public Bindable<string> Description => _card.Description;
+        public Bindable<string> Title => _card.Title;
+        public Bindable<Texture2D> Icon => _card.Icon;
+        public Bindable<bool> IsSelected => _isSelected;
+        public Bindable<bool> IsOverBoard => _isOverBoard;
 
 
         public CardViewModel(
             ICardPayload payload,
             IHandModel handModel)
         {
+            var data = new DragonDataEnvironment();
+            _position = data.GetValue<Vector2>(nameof(PositionInHand));
+            _rotation = data.GetValue<float>(nameof(RotationInHand));
+            _isSelected = data.GetValue<bool>(nameof(IsSelected));
+            _isOverBoard = data.GetValue<bool>(nameof(IsOverBoard));
             _card = payload.Card;
             _handModel = handModel;
             _card.Destroyed += OnCardDestroyed;
@@ -107,6 +112,7 @@ namespace CCG.MVVM.Card.ViewModel
         {
             _card.Destroyed -= OnCardDestroyed;
             _card.IndexInHand.Unbind(UpdateHandPosition);
+            _handModel.CardsCount.Unbind(UpdateHandPosition);
             _handModel.IsArchPattern.Unbind(UpdateHandPosition);
             base.OnDestroyInternal();
         }

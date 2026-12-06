@@ -1,13 +1,13 @@
 {
   "name": "com.kekchpek.umvvm",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "displayName": "UnityMVVM",
   "description": "MVVM framework for Unity built on Extenject.",
   "unity": "2022.3",
   "license": "MIT",
   "documentationUrl": "https://github.com/kekchpek/UnityMVVM#readme",
   "dependencies": {
-    "com.kekchpek.ara": "0.12.0",
+    "com.kekchpek.dragon-data": "0.3.0",
     "com.svermeulen.extenject": "9.2.0-stcf3"
   }
 }
