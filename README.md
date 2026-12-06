@@ -3,9 +3,11 @@ The MVVM pattern core implemented for Unity3d.
 
 ## Installation
 
-UnityMVVM requires Unity 2022.3 or later and Git. The DragonData integration was verified on Unity 2022.3.62f3. Unity resolves Extenject from OpenUPM and DragonData from Git.
+UnityMVVM 0.21.1 requires Unity 2022.3 or later and depends on DragonData 0.4.1 and Extenject 9.2.0-stcf3. Both dependencies are available from OpenUPM. The DragonData integration was verified on Unity 2022.3.62f3. For an earlier release, follow the README at that release's tag.
 
-Add the following entries to your project's `Packages/manifest.json`. If the project already uses OpenUPM, add the Extenject scope to its existing registry entry.
+### Install from Git
+
+Install Git and merge these entries into your project's `Packages/manifest.json`. If the project already uses OpenUPM, add the two scopes to its existing registry entry. Unity installs DragonData and Extenject automatically.
 
 ```json
 {
@@ -13,17 +15,22 @@ Add the following entries to your project's `Packages/manifest.json`. If the pro
     {
       "name": "OpenUPM",
       "url": "https://package.openupm.com",
-      "scopes": ["com.svermeulen.extenject"]
+      "scopes": ["com.kekchpek.dragon-data", "com.svermeulen.extenject"]
     }
   ],
   "dependencies": {
-    "com.kekchpek.dragon-data": "https://github.com/kekchpek/DragonData.git#v0.3.0",
     "com.kekchpek.umvvm": "https://github.com/kekchpek/UnityMVVM.git"
   }
 }
 ```
 
-With OpenUPM configured, you can also use **Window → Package Manager → + → Install package from git URL**. Install DragonData first, then UnityMVVM, using the URLs above. Add `UnityMVVM` to custom assembly definitions that use the framework and `DragonData` to those that use DragonData handles.
+To install through the Unity UI, configure the OpenUPM scopes above in **Project Settings → Package Manager**. Then open **Window → Package Manager → + → Add package from git URL** and add `https://github.com/kekchpek/UnityMVVM.git`. To install DragonData directly from Git, add `https://github.com/kekchpek/DragonData.git#v0.4.1` through the same menu before adding UnityMVVM. Keep the Extenject scope configured in either case.
+
+### Install a registry release
+
+For a DragonData-based UnityMVVM release published on OpenUPM, add `com.kekchpek.umvvm` to the same scoped registry and select that version of UnityMVVM in **Package Manager → My Registries**. Unity resolves DragonData and Extenject using the dependency scopes above.
+
+Add `UnityMVVM` to custom assembly definitions that use the framework and `DragonData` to those that use DragonData handles.
 
 When upgrading an existing project, remove any manually copied `UnityMVVM.dll`. Use one installation of each dependency to avoid assembly conflicts.
 
@@ -33,7 +40,7 @@ Open `DemoProjects~/QuickStartUnityMVVM` or `DemoProjects~/CCG` in Unity Hub. Bo
 
 ## Runtime data
 
-Use `GetValue<T>(dataName)` or `GetValue<T>(dataName, defaultValue: value)` on `DragonDataEnvironment` to store values in DragonData's non-saving container. Both overloads support unmanaged values and managed references such as strings, view models, and Unity objects.
+In `DragonDataEnvironment`, use `GetValue<T>(dataName)` for unmanaged values and `GetReferenceValue<T>(dataName)` for managed references such as strings, view models, and Unity objects. Both methods accept an optional initial value through `defaultValue` and use DragonData's non-saving container when called without a container name.
 
 UnityMVVM keys use the `UnityMVVM.<data name>` format, such as `UnityMVVM.CurrentView`. Use the same environment, type, and full key to bind to an existing value. The static `DragonData` API uses the application's shared environment. Give individual view models their own environments when they need independent values.
 
@@ -135,7 +142,7 @@ public interface IMyViewModel : IViewModel
 public class MyViewModel : ViewModel, IMyViewModel
 {
     private readonly Mutable<string> _text =
-        new DragonDataEnvironment().GetValue<string>("UnityMVVM." + nameof(Text), defaultValue: string.Empty);
+        new DragonDataEnvironment().GetReferenceValue<string>("UnityMVVM." + nameof(Text), defaultValue: string.Empty);
 
     public Bindable<string> Text => _text;
 

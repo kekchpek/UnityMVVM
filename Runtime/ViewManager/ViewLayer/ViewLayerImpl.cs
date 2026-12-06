@@ -12,7 +12,7 @@ namespace UnityMVVM.ViewManager.ViewLayer
     {
 
         private readonly Mutable<IViewModel?> _currentViewModel =
-            new DragonDataEnvironment().GetValue<IViewModel?>("UnityMVVM." + nameof(CurrentView));
+            new DragonDataEnvironment().GetReferenceValue<IViewModel?>("UnityMVVM." + nameof(CurrentView));
 
         public string Id { get; }
         public Transform Container { get; }

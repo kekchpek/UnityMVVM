@@ -7,7 +7,7 @@ namespace UnityMVVM.QuickStart
     public class MyViewModel : ViewModel, IMyViewModel
     {
         private readonly Mutable<string> _text =
-            new DragonDataEnvironment().GetValue<string>("UnityMVVM." + nameof(Text), defaultValue: string.Empty);
+            new DragonDataEnvironment().GetReferenceValue<string>("UnityMVVM." + nameof(Text), defaultValue: string.Empty);
 
         public Bindable<string> Text => _text;
 

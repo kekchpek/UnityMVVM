@@ -42,9 +42,9 @@ namespace CCG.MVVM.Card.Model
             _attack = data.GetValue("UnityMVVM." + nameof(Attack), attack);
             _mana = data.GetValue("UnityMVVM." + nameof(Mana), mana);
             _indexInHand = data.GetValue<int>("UnityMVVM." + nameof(IndexInHand));
-            _description = data.GetValue("UnityMVVM." + nameof(Description), defaultValue: description);
-            _title = data.GetValue("UnityMVVM." + nameof(Title), defaultValue: title);
-            _icon = data.GetValue("UnityMVVM." + nameof(Icon), defaultValue: icon);
+            _description = data.GetReferenceValue("UnityMVVM." + nameof(Description), defaultValue: description);
+            _title = data.GetReferenceValue("UnityMVVM." + nameof(Title), defaultValue: title);
+            _icon = data.GetReferenceValue("UnityMVVM." + nameof(Icon), defaultValue: icon);
         }
         
         public void Play()

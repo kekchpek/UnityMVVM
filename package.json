@@ -7,7 +7,7 @@
   "license": "MIT",
   "documentationUrl": "https://github.com/kekchpek/UnityMVVM#readme",
   "dependencies": {
-    "com.kekchpek.dragon-data": "0.3.0",
+    "com.kekchpek.dragon-data": "0.4.1",
     "com.svermeulen.extenject": "9.2.0-stcf3"
   }
 }

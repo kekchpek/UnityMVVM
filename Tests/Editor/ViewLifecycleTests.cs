@@ -271,7 +271,7 @@ namespace UnityMVVM.Tests
         {
             var data = new DragonDataEnvironment();
             Count = data.GetValue("UnityMVVM." + nameof(Count), count);
-            Text = data.GetValue<string?>("UnityMVVM." + nameof(Text));
+            Text = data.GetReferenceValue<string?>("UnityMVVM." + nameof(Text));
         }
     }
 

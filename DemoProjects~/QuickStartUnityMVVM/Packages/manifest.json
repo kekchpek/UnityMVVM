@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "com.kekchpek.dragon-data": "https://github.com/kekchpek/DragonData.git#v0.3.0",
     "com.kekchpek.umvvm": "file:../../..",
     "com.unity.collab-proxy": "2.0.7",
     "com.unity.feature.development": "1.0.1",
@@ -45,6 +44,7 @@
       "name": "Open UPM",
       "url": "https://package.openupm.com",
       "scopes": [
+        "com.kekchpek.dragon-data",
         "com.svermeulen"
       ]
     }
