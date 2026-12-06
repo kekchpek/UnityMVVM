@@ -1,0 +1,7 @@
+{
+  "name": "UnityMVVM",
+  "rootNamespace": "UnityMVVM",
+  "references": ["Zenject"],
+  "overrideReferences": true,
+  "precompiledReferences": ["AsyncReactAwait.dll", "Zenject-usage.dll"]
+}

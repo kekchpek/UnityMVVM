@@ -1,7 +1,34 @@
 # UnityMVVM
 The MVVM pattern core implemented for Unity3d. 
 
-It is implemented over Zenject plugin. You have to add Zenject to your project to use it. (https://github.com/modesttree/Zenject)
+## Installation
+
+UnityMVVM requires Unity 2022.3 or later and Git. It uses Extenject for dependency injection and AsyncReactAwait for bindable properties. Unity resolves both packages from OpenUPM.
+
+Add the following entries to your project's `Packages/manifest.json`. If the project already uses OpenUPM, add the two scopes to its existing registry entry.
+
+```json
+{
+  "scopedRegistries": [
+    {
+      "name": "OpenUPM",
+      "url": "https://package.openupm.com",
+      "scopes": ["com.kekchpek.ara", "com.svermeulen.extenject"]
+    }
+  ],
+  "dependencies": {
+    "com.kekchpek.umvvm": "https://github.com/kekchpek/UnityMVVM.git"
+  }
+}
+```
+
+With OpenUPM configured, you can also open **Window → Package Manager → + → Install package from git URL** and paste `https://github.com/kekchpek/UnityMVVM.git`. Scripts in a custom assembly definition should reference `UnityMVVM`.
+
+When upgrading an existing project, remove any manually copied `UnityMVVM.dll`. Use one installation of each dependency to avoid assembly conflicts.
+
+## Demo projects
+
+Open `DemoProjects~/QuickStartUnityMVVM` or `DemoProjects~/CCG` in Unity Hub. Both projects load UnityMVVM from the repository root. The CCG project includes Edit Mode tests for the demo and the package.
 
 ## Concept
 <details>
@@ -80,7 +107,7 @@ In addition, I would like to say that ViewModel- and View-only dependencies is n
 
 <p></p>
   
-This section provides a brief overview of how to create and open view. All example code could be found in demo project -https://github.com/kekchpek/UnityMVVM/tree/master/DemoUnityProj/QuickStartUnityMVVM
+This section shows how to create and open a view. The complete example lives in `DemoProjects~/QuickStartUnityMVVM`.
 
 Firstly, we should create a view and its view-model to open anything. Lets create simple View-ViewModel pair.
 
