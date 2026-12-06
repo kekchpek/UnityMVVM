@@ -1,7 +1,7 @@
-﻿using AsyncReactAwait.Promises;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityMVVM.ViewManager;
 using UnityMVVM.ViewManager.ViewLayer;
@@ -20,13 +20,15 @@ namespace UnityMVVM.ViewModelCore
         private IViewManager _viewManager = null!;
         private IViewLayer _layer = null!;
 
-        private readonly HashSet<IViewModel> _subviews = UnityEngine.Pool.HashSetPool<IViewModel>.Get();
+        private HashSet<IViewModel>? _subviews;
 
         private IViewModel? _parent;
 
+        private bool _destroying;
         private bool _destroyed;
 
-        private IControllablePromise? _closePromise;
+        private Func<ValueTask>? _closeAnimation;
+        private TaskCompletionSource<bool>? _closeCompletion;
 
         
         /// <inheritdoc cref="IViewModel.SubviewCreated"/>
@@ -139,8 +141,9 @@ namespace UnityMVVM.ViewModelCore
         /// <param name="viewLayerId">Id of the layer to open view on.</param>
         /// <param name="viewName">The view identifier to open.</param>
         /// <param name="payload">The view model payload.</param>
+        /// <returns>A handle, that indicates opening process.</returns>
         // ReSharper disable once UnusedMember.Global because it is supposed to be used by users
-        protected async IPromise OpenView(string viewLayerId, string viewName, IPayload? payload = null)
+        protected async ValueTask OpenView(string viewLayerId, string viewName, IPayload? payload = null)
         {
             await _viewManager.Open(viewLayerId, viewName, payload);
         }
@@ -148,6 +151,11 @@ namespace UnityMVVM.ViewModelCore
         /// <inheritdoc />
         public T? GetSubview<T>(string? viewId = null) where T : IViewModel
         {
+            if (_subviews == null)
+            {
+                return default;
+            }
+
             foreach (var subview in _subviews)
             {
                 if (subview is T outcome && (viewId == null || subview.Id == viewId))
@@ -162,9 +170,7 @@ namespace UnityMVVM.ViewModelCore
         /// <inheritdoc />
         public IEnumerable<T> GetSubviews<T>() where T : IViewModel
         {
-            return _subviews
-                .Where(x => x is T)
-                .Cast<T>();
+            return _subviews?.OfType<T>().ToArray() ?? Array.Empty<T>();
         }
 
         /// <summary>
@@ -197,31 +203,89 @@ namespace UnityMVVM.ViewModelCore
 
         void IViewModel.AddSubview(IViewModel subview)
         {
+            if (_destroyed)
+            {
+                throw new InvalidOperationException("Cannot add a subview to a destroyed view model.");
+            }
+
             subview.Destroyed += OnSubviewDestroyed;
-            _subviews.Add(subview);
+            (_subviews ??= UnityEngine.Pool.HashSetPool<IViewModel>.Get()).Add(subview);
             SubviewCreated?.Invoke(this, subview);
         }
 
         private void OnSubviewDestroyed(IViewModel subview)
         {
-            if (!_subviews.Contains(subview))
+            if (_subviews != null && !_subviews.Remove(subview))
+            {
                 Debug.LogError("Subview destruction handler is called for not a subview.");
+            }
             subview.Destroyed -= OnSubviewDestroyed;
-            _subviews.Remove(subview);
+        }
+
+        void IViewModel.SetCloseAnimation(Func<ValueTask>? closeAnimation)
+        {
+            _closeAnimation = closeAnimation;
         }
 
         /// <inheritdoc cref="IViewModel.Close"/>
-        public IPromise Close()
+        public Task Close()
         {
-            if (_closePromise != null)
+            if (_closeCompletion != null)
             {
-                return _closePromise;
+                return _closeCompletion.Task;
             }
-            _closePromise = new ControllablePromise();
-            OnCloseStartedInternal();
-            CloseStarted?.Invoke(this);
-            return _closePromise;
 
+            if (_destroying || _destroyed)
+            {
+                return Task.CompletedTask;
+            }
+
+            var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _closeCompletion = completion;
+            _ = CompleteCloseAsync(completion);
+            return completion.Task;
+        }
+
+        private async Task CompleteCloseAsync(TaskCompletionSource<bool> completion)
+        {
+            try
+            {
+                OnCloseStartedInternal();
+                CloseStarted?.Invoke(this);
+                if (ReferenceEquals(_closeCompletion, completion) && _closeAnimation is { } closeAnimation)
+                {
+                    await closeAnimation();
+                    if (ReferenceEquals(_closeCompletion, completion))
+                    {
+                        Destroy();
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                if (!_destroying)
+                {
+                    FailClose(completion, exception);
+                }
+            }
+        }
+
+        private void FailClose(TaskCompletionSource<bool> completion, Exception exception)
+        {
+            if (!ReferenceEquals(_closeCompletion, completion))
+            {
+                return;
+            }
+
+            _closeCompletion = null;
+            if (exception is OperationCanceledException canceled)
+            {
+                completion.TrySetCanceled(canceled.CancellationToken);
+            }
+            else
+            {
+                completion.TrySetException(exception);
+            }
         }
 
         private void OnParentDestroyed(IViewModel _)
@@ -241,24 +305,48 @@ namespace UnityMVVM.ViewModelCore
         /// <inheritdoc cref="IViewModel.Destroy"/>
         public void Destroy()
         {
-            if (_destroyed)
+            if (_destroying || _destroyed)
             {
-                Debug.LogException(new InvalidOperationException("Trying destroy already destroyed view model."));
+                return;
             }
-            OnDestroyInternal();
-            _destroyed = true;
-            if (_parent != null)
+
+            _destroying = true;
+            try
             {
-                _parent.Destroyed -= OnParentDestroyed;
+                OnDestroyInternal();
+                _destroyed = true;
+                _closeAnimation = null;
+                if (_parent != null)
+                {
+                    _parent.Destroyed -= OnParentDestroyed;
+                }
+
+                var subviews = _subviews;
+                _subviews = null;
+                if (subviews != null)
+                {
+                    foreach (var subview in subviews)
+                    {
+                        subview.Destroyed -= OnSubviewDestroyed;
+                    }
+                    UnityEngine.Pool.HashSetPool<IViewModel>.Release(subviews);
+                }
+                Destroyed?.Invoke(this);
             }
-            foreach (var subview in _subviews)
+            catch (Exception exception)
             {
-                subview.Destroyed -= OnSubviewDestroyed;
+                _destroying = false;
+                if (_closeCompletion != null)
+                {
+                    FailClose(_closeCompletion, exception);
+                }
+                throw;
             }
-            _subviews.Clear();
-            UnityEngine.Pool.HashSetPool<IViewModel>.Release(_subviews);
-            Destroyed?.Invoke(this);
-            _closePromise?.Success();
+
+            _destroying = false;
+            var completion = _closeCompletion;
+            _closeCompletion = null;
+            completion?.TrySetResult(true);
         }
     }
 }

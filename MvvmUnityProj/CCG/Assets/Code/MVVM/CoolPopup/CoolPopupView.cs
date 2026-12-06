@@ -1,4 +1,4 @@
-﻿using AsyncReactAwait.Promises;
+﻿using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityMVVM;
@@ -15,7 +15,7 @@ namespace CCG.MVVM.CoolPopup
 
         [SerializeField] private Animator _animator;
 
-        private IControllablePromise _closePromise;
+        private TaskCompletionSource<bool> _closeAnimation;
         
         private static readonly int CloseTrigger = Animator.StringToHash("Close");
 
@@ -29,33 +29,40 @@ namespace CCG.MVVM.CoolPopup
             _animationToggle.onValueChanged.AddListener(v => ViewModel.SetClosingAnimationActive(v));
         }
 
-        protected override IPromise Close()
+        protected override async ValueTask Close()
         {
             if (!ViewModel!.IsClosingAnimationActive)
             {
-                var p = new ControllablePromise();
-                p.Success();
-                return p;
-            }
-            if (_closePromise != null)
-            {
-                return _closePromise;
+                return;
             }
 
-            _closePromise = new ControllablePromise();
-            _animator.SetTrigger(CloseTrigger);
-            return _closePromise;
+            var closeAnimation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _closeAnimation = closeAnimation;
+            try
+            {
+                _animator.SetTrigger(CloseTrigger);
+                await closeAnimation.Task;
+            }
+            finally
+            {
+                if (ReferenceEquals(_closeAnimation, closeAnimation))
+                {
+                    _closeAnimation = null;
+                }
+            }
         }
 
         public void Animation_OnClose()
         {
-            _closePromise?.Success();
-            _closePromise = null;
+            _closeAnimation?.TrySetResult(true);
         }
 
         protected override void OnViewModelClear()
         {
             base.OnViewModelClear();
+            var closeAnimation = _closeAnimation;
+            _closeAnimation = null;
+            closeAnimation?.TrySetCanceled();
             _closeBtn.onClick.RemoveAllListeners();
             _openOtherBth.onClick.RemoveAllListeners();
             _openOtherWithErrorBth.onClick.RemoveAllListeners();

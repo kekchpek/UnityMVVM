@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using AsyncReactAwait.Bindable;
-using AsyncReactAwait.Promises;
 using UnityEngine;
 using UnityMVVM.ViewManager;
 using UnityMVVM.ViewManager.ViewLayer;
@@ -41,25 +41,25 @@ namespace CCG.Core.CustomViewManager
             return _viewManager.Create(parent, viewName, container, payload);
         }
 
-        public IPromise<IViewModel> Open(string viewLayerId, string viewName, IPayload payload = null)
+        public ValueTask<IViewModel> Open(string viewLayerId, string viewName, IPayload payload = null)
         {
             Debug.Log("View was opened!");
             return _viewManager.Open(viewLayerId, viewName, payload);
         }
 
-        public IPromise OpenExact(string viewLayerId, string viewName, IPayload payload = null)
+        public ValueTask OpenExact(string viewLayerId, string viewName, IPayload payload = null)
         {
             Debug.Log("View was opened on exact layer!");
             return _viewManager.OpenExact(viewLayerId, viewName, payload);
         }
 
-        public IPromise CloseExact(string viewLayerId)
+        public ValueTask CloseExact(string viewLayerId)
         {
             Debug.Log("View was closed on exact layer!");
             return _viewManager.CloseExact(viewLayerId);
         }
 
-        public IPromise Close(string viewLayerId)
+        public ValueTask Close(string viewLayerId)
         {
             Debug.Log("View was closed!");
             return _viewManager.Close(viewLayerId);

@@ -26,6 +26,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>..\UnityMVVM\Libs\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
     <Reference Include="Zenject">
       <HintPath>..\UnityMVVM\Libs\Zenject.dll</HintPath>
     </Reference>

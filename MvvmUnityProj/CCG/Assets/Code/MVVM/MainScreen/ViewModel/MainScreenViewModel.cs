@@ -75,10 +75,16 @@ namespace CCG.MVVM.MainScreen.ViewModel
             });
         }
 
-        public void OnPopupButtonClicked()
+        public async void OnPopupButtonClicked()
         {
-            _viewManager.Open(ViewLayerIds.Popup, ViewNames.SameCoolPopupButWithOtherName, new CoolPopupPayload(false))
-                .OnFail(Debug.LogException);
+            try
+            {
+                await _viewManager.Open(ViewLayerIds.Popup, ViewNames.SameCoolPopupButWithOtherName, new CoolPopupPayload(false));
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+            }
         }
 
         public async void OnMainMenuButtonClicked()

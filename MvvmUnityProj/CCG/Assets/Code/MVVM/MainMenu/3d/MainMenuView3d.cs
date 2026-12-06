@@ -1,5 +1,5 @@
 using System;
-using AsyncReactAwait.Promises;
+using System.Threading.Tasks;
 using CCG.Core.Camera;
 using UnityEngine;
 using UnityMVVM;
@@ -15,7 +15,7 @@ namespace CCG.MVVM.MainMenu
 
         private ICameraService _cameraService;
 
-        private IControllablePromise _exitPromise;
+        private TaskCompletionSource<bool> _exitAnimation;
         private static readonly int ExitTrigger = Animator.StringToHash("Exit");
 
         [Inject]
@@ -44,7 +44,7 @@ namespace CCG.MVVM.MainMenu
         
         private void Animation_Exit()
         {
-            _exitPromise.Success();
+            _exitAnimation?.TrySetResult(true);
         }
 
 
@@ -74,11 +74,30 @@ namespace CCG.MVVM.MainMenu
             _animator.SetTrigger(trigger);
         }
 
-        protected override IPromise Close()
+        protected override async ValueTask Close()
         {
-            _animator.SetTrigger(ExitTrigger);
-            _exitPromise = new ControllablePromise();
-            return _exitPromise;
+            var exitAnimation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _exitAnimation = exitAnimation;
+            try
+            {
+                _animator.SetTrigger(ExitTrigger);
+                await exitAnimation.Task;
+            }
+            finally
+            {
+                if (ReferenceEquals(_exitAnimation, exitAnimation))
+                {
+                    _exitAnimation = null;
+                }
+            }
+        }
+
+        protected override void OnViewModelClear()
+        {
+            base.OnViewModelClear();
+            var exitAnimation = _exitAnimation;
+            _exitAnimation = null;
+            exitAnimation?.TrySetCanceled();
         }
     }
 }

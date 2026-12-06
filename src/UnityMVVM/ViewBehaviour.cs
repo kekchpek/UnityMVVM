@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Threading.Tasks;
 using AsyncReactAwait.Bindable;
-using AsyncReactAwait.Promises;
 using UnityEngine;
 using UnityMVVM.Pool;
 using UnityMVVM.ViewModelCore;
@@ -96,23 +96,16 @@ namespace UnityMVVM
         protected virtual void OnViewModelSet()
         {
             ViewModel!.Destroyed += OnViewModelDestroyed;
-            ViewModel!.CloseStarted += OnCloseStarted;
+            ViewModel.SetCloseAnimation(Close);
         }
 
         /// <summary>
         /// Method that starts and handle close process.
         /// </summary>
-        /// <returns>Promise, that indicates closing process.</returns>
-        protected virtual IPromise Close()
+        /// <returns>Handle, that indicates closing process.</returns>
+        protected virtual ValueTask Close()
         {
-            var promise = new ControllablePromise();
-            promise.Success();
-            return promise;
-        }
-
-        private void OnCloseStarted(IViewModel _)
-        {
-            Close().OnSuccess(() => ViewModel?.Destroy());
+            return default;
         }
 
         private void OnViewModelDestroyed(IViewModel _)
@@ -195,7 +188,7 @@ namespace UnityMVVM
         {
             OnViewModelClearedInternal?.Invoke();
             ViewModel!.Destroyed -= OnViewModelDestroyed;
-            ViewModel.CloseStarted -= OnCloseStarted;
+            ViewModel.SetCloseAnimation(null);
         }
     }
 }

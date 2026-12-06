@@ -1,6 +1,6 @@
-﻿using AsyncReactAwait.Promises;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityMVVM.ViewManager.ViewLayer;
 
 namespace UnityMVVM.ViewModelCore
@@ -44,6 +44,8 @@ namespace UnityMVVM.ViewModelCore
         internal void OnOpened();
         
         internal void SetupCompleted();
+
+        internal void SetCloseAnimation(Func<ValueTask>? closeAnimation);
         
         /// <summary>
         /// Obtains subview of specified type.
@@ -56,7 +58,7 @@ namespace UnityMVVM.ViewModelCore
         T? GetSubview<T>(string? viewId = null) where T : IViewModel;
         
         /// <summary>
-        /// Obtains all subviews of specified type.
+        /// Obtains a snapshot of all subviews of the specified type.
         /// If there is no subviews of specified type, returns an empty array.
         /// </summary>
         /// <typeparam name="T">The type of a subviews.</typeparam>
@@ -64,10 +66,10 @@ namespace UnityMVVM.ViewModelCore
         IEnumerable<T> GetSubviews<T>() where T : IViewModel;
 
         /// <summary>
-        /// Fire <see cref="CloseStarted"/> event and internal view model close handling.
+        /// Raises <see cref="CloseStarted"/> and starts closing the view.
         /// </summary>
-        /// <returns>Promise, that indicates close process.</returns>
-        IPromise Close();
+        /// <returns>A task that completes after destruction or reports a failure or cancellation.</returns>
+        Task Close();
 
         /// <summary>
         /// Destroys the view modes and view instantly.
