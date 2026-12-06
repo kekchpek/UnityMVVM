@@ -256,6 +256,7 @@ namespace UnityMVVM.ViewModelCore
                 subview.Destroyed -= OnSubviewDestroyed;
             }
             _subviews.Clear();
+            UnityEngine.Pool.HashSetPool<IViewModel>.Release(_subviews);
             Destroyed?.Invoke(this);
             _closePromise?.Success();
         }
