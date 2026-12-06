@@ -96,7 +96,7 @@ namespace UnityMVVM
         protected virtual void OnViewModelSet()
         {
             ViewModel!.Destroyed += OnViewModelDestroyed;
-            ViewModel!.CloseStarted += OnCloseStarted;
+            ViewModel.SetCloseAnimation(Close);
         }
 
         /// <summary>
@@ -106,12 +106,6 @@ namespace UnityMVVM
         protected virtual ValueTask Close()
         {
             return default;
-        }
-
-        private async void OnCloseStarted(IViewModel _)
-        {
-            await Close();
-            ViewModel?.Destroy();
         }
 
         private void OnViewModelDestroyed(IViewModel _)
@@ -194,7 +188,7 @@ namespace UnityMVVM
         {
             OnViewModelClearedInternal?.Invoke();
             ViewModel!.Destroyed -= OnViewModelDestroyed;
-            ViewModel.CloseStarted -= OnCloseStarted;
+            ViewModel.SetCloseAnimation(null);
         }
     }
 }
